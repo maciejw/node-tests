@@ -1,0 +1,28 @@
+{
+  "name": "node-tests-react-sample",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sample React app built with TypeScript and webpack.",
+  "scripts": {
+    "build": "webpack --mode production",
+    "dev": "webpack serve --mode development --host 0.0.0.0 --port 8080",
+    "start": "npx serve dist -l 8080"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "css-loader": "^7.1.2",
+    "html-webpack-plugin": "^5.6.3",
+    "serve": "^14.2.4",
+    "style-loader": "^4.0.0",
+    "ts-loader": "^9.5.2",
+    "typescript": "^5.9.3",
+    "webpack": "^5.102.1",
+    "webpack-cli": "^6.0.1",
+    "webpack-dev-server": "^5.2.2"
+  }
+}
