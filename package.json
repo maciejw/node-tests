@@ -3,10 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "description": "Sample React app built with TypeScript and webpack.",
+  "packageManager": "yarn@4.13.0+sha512.5c20ba010c99815433e5c8453112165e673f1c7948d8d2b267f4b5e52097538658388ebc9f9580656d9b75c5cc996f990f611f99304a2197d4c56d21eea370e7",
   "scripts": {
     "build": "webpack --mode production",
     "dev": "webpack serve --mode development --host 0.0.0.0 --port 8080",
-    "start": "npx serve dist -l 8080"
+    "start": "serve dist -l 8080",
+    "test": "node -e \"console.log('No tests configured')\""
   },
   "dependencies": {
     "react": "^19.2.0",

@@ -1,58 +1,59 @@
 # syntax=docker/dockerfile:1
 
 ARG NODE_VERSION=24.13.1
-ARG NPM_CACHE_ID=node-tests-npm-cache
-ARG NODE_MODULES_CACHE_ID=node-tests-node-modules-local
+ARG BUILDKIT_YARN_CACHE_ID=node-tests-yarn-cache
 
 FROM node:${NODE_VERSION}-alpine AS base
 
 WORKDIR /usr/src/app
 
+RUN corepack enable
+
 FROM base AS restore
 
-ARG NPM_CACHE_ID
-ARG NODE_MODULES_CACHE_ID
+ARG BUILDKIT_YARN_CACHE_ID
 
-RUN --mount=type=bind,source=package.json,target=package.json,readonly \
-    --mount=type=bind,source=package-lock.json,target=package-lock.json,readonly \
-    --mount=type=cache,id=${NPM_CACHE_ID},target=/root/.npm \
-    --mount=type=cache,id=${NODE_MODULES_CACHE_ID},target=/usr/src/app/node_modules \
-    npm ci
+COPY package.json yarn.lock .yarnrc.yml ./
 
-FROM node:${NODE_VERSION}-alpine AS dev
+RUN --mount=type=cache,id=${BUILDKIT_YARN_CACHE_ID},target=/var/cache/yarn \
+    YARN_CACHE_FOLDER=/var/cache/yarn yarn install --immutable
 
-WORKDIR /usr/src/app
+FROM base AS dev
 
-COPY package*.json ./
-RUN npm ci
+ARG BUILDKIT_YARN_CACHE_ID
+
+COPY package.json yarn.lock .yarnrc.yml ./
+
+RUN --mount=type=cache,id=${BUILDKIT_YARN_CACHE_ID},target=/var/cache/yarn \
+    YARN_CACHE_FOLDER=/var/cache/yarn yarn install --immutable
 
 EXPOSE 8080
 
-CMD ["npm", "run", "dev"]
+CMD ["sh", "-c", "yarn install && yarn dev"]
 
 FROM restore AS test
 
-ARG NODE_MODULES_CACHE_ID
+ARG BUILDKIT_YARN_CACHE_ID
 
-COPY package*.json ./
+COPY package.json yarn.lock .yarnrc.yml ./
 COPY tsconfig.json webpack.config.js ./
 COPY public ./public
 COPY src ./src
 
-RUN --mount=type=cache,id=${NODE_MODULES_CACHE_ID},target=/usr/src/app/node_modules \
-    npm run test --if-present
+RUN --mount=type=cache,id=${BUILDKIT_YARN_CACHE_ID},target=/var/cache/yarn \
+    YARN_CACHE_FOLDER=/var/cache/yarn yarn test
 
 FROM restore AS build
 
-ARG NODE_MODULES_CACHE_ID
+ARG BUILDKIT_YARN_CACHE_ID
 
-COPY package*.json ./
+COPY package.json yarn.lock .yarnrc.yml ./
 COPY tsconfig.json webpack.config.js ./
 COPY public ./public
 COPY src ./src
 
-RUN --mount=type=cache,id=${NODE_MODULES_CACHE_ID},target=/usr/src/app/node_modules \
-    npm run build
+RUN --mount=type=cache,id=${BUILDKIT_YARN_CACHE_ID},target=/var/cache/yarn \
+    YARN_CACHE_FOLDER=/var/cache/yarn yarn build
 
 FROM node:${NODE_VERSION}-alpine AS runtime
 

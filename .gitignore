@@ -292,6 +292,16 @@ FakesAssemblies/
 # Node.js Tools for Visual Studio
 .ntvs_analysis.dat
 node_modules/
+.pnp.*
+.yarn/*
+!.yarn/patches/
+!.yarn/plugins/
+!.yarn/releases/
+!.yarn/sdks/
+!.yarn/versions/
+.yarn/cache/
+.yarn/unplugged/
+.yarn/install-state.gz
 
 # Visual Studio 6 build log
 *.plg

@@ -1,11 +1,11 @@
 ### Building and running your application
 
 Install dependencies and build the frontend locally with:
-`npm install`
-`npm run build`
+`corepack yarn install`
+`yarn build`
 
 Serve the built app locally with:
-`npm run start`
+`yarn start`
 
 Start the watcher-based development container with:
 `docker compose up dev --build`
@@ -15,28 +15,27 @@ Start the containerized version with:
 
 Your application will be available at http://localhost:8080.
 
-The `dev` service bind-mounts the repo into the container, keeps `node_modules`
-in a named Docker volume, and keeps the npm cache in a separate named Docker volume
-for faster repeated installs. If `package.json` or `package-lock.json` changes, rebuild
-the dev service:
+The `dev` service bind-mounts the repo into the container and regenerates PnP metadata
+inside the mounted repo on startup, so it does not rely on `node_modules`. The workspace
+cache lives under `.yarn/cache`, which keeps host and container PnP paths consistent.
+If `package.json` or `yarn.lock` changes, rebuild the dev service:
 `docker compose up dev --build`
 
 ### Build cache behavior
 
 The Dockerfile uses separate stages for dependency restore, test, build, and runtime:
-- `restore` shares a stable npm download cache on one builder machine
-- `test` and `build` reuse a `node_modules` cache keyed by `NODE_MODULES_CACHE_ID`
+- `restore` shares a stable Yarn cache mount during Docker builds
+- `test` and `build` reuse the same Yarn cache mount while resolving dependencies via PnP
 - `runtime` copies only `dist/`
 
 Local `docker compose` builds use defaults:
-- `NPM_CACHE_ID=node-tests-npm-cache`
-- `NODE_MODULES_CACHE_ID=node-tests-node-modules-local`
+- `BUILDKIT_YARN_CACHE_ID=node-tests-yarn-cache`
 
-To isolate `node_modules` per CI job while still sharing the npm cache on the same builder, pass a unique `NODE_MODULES_CACHE_ID`, for example:
-`docker build --build-arg NODE_MODULES_CACHE_ID=node-modules-$CI_JOB_ID -t myapp .`
+To share the Yarn build cache on one builder across CI jobs, pass a stable cache ID, for example:
+`docker build --build-arg BUILDKIT_YARN_CACHE_ID=node-tests-yarn-cache -t myapp .`
 
 To run the placeholder test stage explicitly:
-`docker build --target test --build-arg NODE_MODULES_CACHE_ID=node-modules-local .`
+`docker build --target test --build-arg BUILDKIT_YARN_CACHE_ID=node-tests-yarn-cache .`
 
 ### Deploying your application to the cloud
 

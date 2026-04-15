@@ -12,6 +12,8 @@ services:
     build:
       context: .
       target: dev
+      args:
+        BUILDKIT_YARN_CACHE_ID: ${BUILDKIT_YARN_CACHE_ID:-node-tests-yarn-cache}
     environment:
       CHOKIDAR_USEPOLLING: "true"
       WATCHPACK_POLLING: "true"
@@ -20,24 +22,15 @@ services:
       - 8080:8080
     volumes:
       - .:/usr/src/app
-      - node_modules:/usr/src/app/node_modules
-      - npm_cache:/root/.npm
-
   server:
     build:
       context: .
       args:
-        NPM_CACHE_ID: ${NPM_CACHE_ID:-node-tests-npm-cache}
-        NODE_MODULES_CACHE_ID: ${NODE_MODULES_CACHE_ID:-node-tests-node-modules-local}
+        BUILDKIT_YARN_CACHE_ID: ${BUILDKIT_YARN_CACHE_ID:-node-tests-yarn-cache}
     environment:
       NODE_ENV: production
     ports:
       - 8080:8080
-
-volumes:
-  node_modules:
-  npm_cache:
-
 # The commented out section below is an example of how to define a PostgreSQL
 # database that your application can use. `depends_on` tells Docker Compose to
 # start the database before your application. The `db-data` volume persists the

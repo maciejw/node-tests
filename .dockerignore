@@ -24,6 +24,8 @@
 **/compose.y*ml
 **/Dockerfile*
 **/node_modules
+**/.pnp.*
+**/.yarn
 **/npm-debug.log
 **/obj
 **/secrets.dev.yaml
